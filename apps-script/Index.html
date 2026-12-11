@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 과학 탐구 교실 수업 자료실</title>
+<style>
+  :root {
+    --bg: #fbf8f3; --card: #fff; --ink: #1f2430; --muted: #6b7180; --line: #e9e4da;
+    --accent: #f07b2a; --accent-soft: #fdeedf; --blue: #2f6fd6; --blue-soft: #e5eefc;
+    --green: #2d9b6a; --radius: 16px;
+  }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: "Pretendard", "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    line-height: 1.6; -webkit-font-smoothing: antialiased; word-break: keep-all;
+  }
+  a { color: inherit; }
+  button { font: inherit; cursor: pointer; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+  /* 상단 */
+  header.hero { padding-top: 56px; padding-bottom: 28px; }
+  .eyebrow { display: inline-block; font-size: 13px; font-weight: 700; letter-spacing: .02em; color: var(--accent);
+    background: var(--accent-soft); padding: 4px 12px; border-radius: 999px; }
+  h1 { font-size: clamp(28px, 4.4vw, 44px); line-height: 1.25; margin: 14px 0 10px; letter-spacing: -0.02em; }
+  .lead { color: var(--muted); font-size: 17px; max-width: 720px; margin: 0; }
+  .stats { display: flex; gap: 28px; flex-wrap: wrap; margin-top: 24px; }
+  .stat b { display: block; font-size: 26px; letter-spacing: -0.02em; }
+  .stat span { color: var(--muted); font-size: 13px; }
+
+  /* 필터 */
+  .toolbar { position: sticky; top: 0; z-index: 5; background: rgba(251,248,243,.92); backdrop-filter: blur(8px);
+    border-bottom: 1px solid var(--line); }
+  .toolbar .wrap { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; padding-top: 12px; padding-bottom: 12px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 7px 14px; font-size: 14px; color: var(--ink); }
+  .chip[aria-pressed="true"] { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .chip .n { opacity: .6; margin-left: 4px; }
+  .search { margin-left: auto; flex: 0 1 280px; position: relative; }
+  .search input { width: 100%; border: 1px solid var(--line); border-radius: 999px; padding: 8px 14px 8px 36px; font: inherit; font-size: 14px; background: #fff; }
+  .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  .search svg { position: absolute; left: 12px; top: 50%; transform: translateY(-50%); color: var(--muted); }
+
+  /* 카드 */
+  main { padding: 28px 0 60px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(320px, 100%), 1fr)); gap: 22px; }
+  .card { background: var(--card); border: 1px solid var(--line); border-radius: var(--radius); overflow: hidden;
+    display: flex; flex-direction: column; transition: transform .15s, box-shadow .15s; }
+  .card:hover { transform: translateY(-3px); box-shadow: 0 12px 28px rgba(40,30,10,.08); }
+  .thumb { position: relative; aspect-ratio: 16/9; background: #eee; overflow: hidden; border: 0; padding: 0; display: block; width: 100%; }
+  .thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .thumb .count { position: absolute; right: 10px; bottom: 10px; background: rgba(20,20,30,.72); color: #fff; font-size: 12px;
+    padding: 3px 9px; border-radius: 999px; }
+  .body { padding: 16px 18px 18px; display: flex; flex-direction: column; gap: 10px; flex: 1; }
+  .badge { align-self: flex-start; font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 999px; }
+  .badge.weekend { background: var(--accent-soft); color: #c2560f; }
+  .badge.camp { background: var(--blue-soft); color: var(--blue); }
+  .card h2 { font-size: 19px; line-height: 1.35; margin: 0; letter-spacing: -0.01em; }
+  .card p { margin: 0; color: var(--muted); font-size: 14.5px; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+  .tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tag { font-size: 12px; background: #f3f0ea; color: #4c5160; padding: 2px 9px; border-radius: 6px; }
+  .actions { display: flex; gap: 8px; margin-top: auto; padding-top: 6px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; padding: 10px 14px;
+    font-size: 14px; font-weight: 600; text-decoration: none; border: 1px solid var(--line); background: #fff; color: var(--ink); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .btn.primary:hover { background: #db6a1c; }
+  .btn:hover { border-color: #cfc8ba; }
+  .actions .btn { flex: 1; }
+  .empty { text-align: center; color: var(--muted); padding: 60px 0; }
+
+  /* 상세 */
+  dialog.detail { width: min(980px, 100vw); max-height: 100vh; height: 100%; margin: 0 0 0 auto; padding: 0; border: 0;
+    border-radius: 0; background: var(--bg); color: var(--ink); }
+  @media (min-width: 900px) { dialog.detail { height: 100vh; } }
+  dialog.detail::backdrop { background: rgba(20,18,14,.45); }
+  .d-head { position: sticky; top: 0; z-index: 2; display: flex; align-items: center; gap: 10px; padding: 12px 20px;
+    background: rgba(251,248,243,.95); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+  .d-head .title { font-weight: 700; flex: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .icon-btn { border: 1px solid var(--line); background: #fff; width: 38px; height: 38px; border-radius: 10px; display: grid; place-items: center; }
+  .d-body { padding: 24px 28px 60px; }
+  .d-cover { width: 100%; border-radius: 14px; display: block; border: 1px solid var(--line); cursor: zoom-in; }
+  .d-body h2 { font-size: clamp(24px, 3vw, 32px); line-height: 1.3; margin: 18px 0 8px; letter-spacing: -0.02em; }
+  .d-meta { color: var(--muted); font-size: 14px; display: flex; flex-wrap: wrap; gap: 6px 16px; }
+  .d-summary { font-size: 16.5px; margin: 14px 0 18px; }
+  .dl-box { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; background: #fff; border: 1px solid var(--line);
+    border-radius: 14px; padding: 14px 16px; }
+  .dl-box .file { flex: 1; min-width: 200px; font-size: 14px; }
+  .dl-box .file b { display: block; font-size: 14.5px; word-break: break-all; }
+  .dl-box .file span { color: var(--muted); }
+  section.block { margin-top: 30px; }
+  section.block h3 { font-size: 17px; margin: 0 0 12px; display: flex; align-items: center; gap: 8px; }
+  section.block h3::before { content: ""; width: 4px; height: 18px; background: var(--accent); border-radius: 2px; }
+  .goals { margin: 0; padding-left: 20px; }
+  .goals li { margin: 4px 0; }
+  .flow { list-style: none; margin: 0; padding: 0; counter-reset: f; }
+  .flow li { position: relative; padding: 0 0 16px 44px; counter-increment: f; }
+  .flow li::before { content: counter(f); position: absolute; left: 0; top: 0; width: 30px; height: 30px; border-radius: 50%;
+    background: var(--ink); color: #fff; font-size: 14px; font-weight: 700; display: grid; place-items: center; }
+  .flow li:not(:last-child)::after { content: ""; position: absolute; left: 14.5px; top: 32px; bottom: 2px; width: 1px; background: var(--line); }
+  .flow b { display: block; }
+  .flow span { color: var(--muted); font-size: 14.5px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 700px) { .two { grid-template-columns: 1fr; } .d-body { padding: 18px 16px 50px; } }
+  .panel { background: #fff; border: 1px solid var(--line); border-radius: 14px; padding: 16px 18px; }
+  .panel ul { margin: 0; padding-left: 18px; font-size: 14.5px; }
+  .panel li { margin: 3px 0; }
+  .gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 10px; }
+  .gallery button { border: 1px solid var(--line); padding: 0; border-radius: 8px; overflow: hidden; background: #eee; position: relative; aspect-ratio: 16/9; }
+  .gallery img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .gallery button span { position: absolute; left: 6px; top: 6px; background: rgba(20,20,30,.7); color: #fff; font-size: 11px; padding: 1px 6px; border-radius: 5px; }
+  .gallery button:hover { outline: 2px solid var(--accent); }
+
+  /* 라이트박스 */
+  dialog.lightbox { width: 100vw; height: 100vh; max-width: none; max-height: none; margin: 0; padding: 0; border: 0; background: rgba(12,12,16,.94); color: #fff; }
+  .lb-inner { position: absolute; inset: 0; display: flex; flex-direction: column; }
+  .lb-top { display: flex; align-items: center; padding: 12px 16px; gap: 12px; font-size: 14px; }
+  .lb-top .sp { flex: 1; }
+  .lb-stage { flex: 1; display: grid; place-items: center; position: relative; min-height: 0; padding: 0 64px 24px; }
+  .lb-stage img { max-width: 100%; max-height: 100%; border-radius: 6px; box-shadow: 0 10px 40px rgba(0,0,0,.4); }
+  .lb-nav { position: absolute; top: 50%; transform: translateY(-50%); width: 48px; height: 48px; border-radius: 50%;
+    border: 0; background: rgba(255,255,255,.14); color: #fff; font-size: 22px; }
+  .lb-nav:hover { background: rgba(255,255,255,.26); }
+  .lb-prev { left: 10px; } .lb-next { right: 10px; }
+  .lb-close { background: rgba(255,255,255,.14); border: 0; color: #fff; width: 38px; height: 38px; border-radius: 10px; font-size: 18px; }
+  @media (max-width: 600px) { .lb-stage { padding: 0 8px 80px; } .lb-nav { top: auto; bottom: 16px; transform: none; } }
+
+  footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 13.5px; padding: 28px 0 40px; }
+  footer p { margin: 4px 0; }
+</style>
+</head>
+<body>
+<header class="hero wrap">
+  <span class="eyebrow">원주초등과학교과연구회 · 2026</span>
+  <h1>과학 탐구 교실 수업 자료실</h1>
+  <p class="lead">‘찾아가는 주말 과학 탐구 교실’과 ‘집중캠프’에서 실제로 사용한 수업 자료입니다. 자료마다 수업 흐름과 준비물을 확인하고, PPT 원본을 자유롭게 내려받아 수업에 활용하세요.</p>
+  <div class="stats" id="stats"></div>
+</header>
+
+<div class="toolbar">
+  <div class="wrap">
+    <div id="chips" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+    <label class="search">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+      <input id="q" type="search" placeholder="주제, 개념, 준비물 검색 (예: 에너지)" aria-label="자료 검색">
+    </label>
+  </div>
+</div>
+
+<main class="wrap">
+  <div class="grid" id="grid"></div>
+  <div class="empty" id="empty" hidden>검색 결과가 없어요. 다른 낱말로 찾아보세요.</div>
+</main>
+
+<footer>
+  <div class="wrap">
+    <p><b>원주초등과학교과연구회</b> · 2026 찾아가는 주말 과학 탐구 교실 / 집중캠프 수업 자료</p>
+    <p>교육 목적으로 자유롭게 내려받아 수정·활용할 수 있습니다. 자료 안의 영상·사진 일부는 출처가 있는 외부 자료이므로 재배포할 때는 출처 표기를 유지해 주세요.</p>
+    <p>일부 슬라이드에는 유튜브 링크가 들어 있어 수업 중 인터넷 연결이 필요합니다. 마지막 장의 설문 QR은 학교 상황에 맞게 바꿔 쓰세요.</p>
+  </div>
+</footer>
+
+<dialog class="detail" id="detail" aria-labelledby="d-title"></dialog>
+<dialog class="lightbox" id="lightbox" aria-label="슬라이드 크게 보기">
+  <div class="lb-inner">
+    <div class="lb-top"><span id="lb-title"></span><span class="sp"></span><span id="lb-count"></span>
+      <button class="lb-close" id="lb-close" aria-label="닫기">✕</button></div>
+    <div class="lb-stage">
+      <button class="lb-nav lb-prev" id="lb-prev" aria-label="이전 슬라이드">‹</button>
+      <img id="lb-img" alt="">
+      <button class="lb-nav lb-next" id="lb-next" aria-label="다음 슬라이드">›</button>
+    </div>
+  </div>
+</dialog>
+
+<script>window.APP_CONFIG = <?!= config ?>;</script>
+<script>
+// 수업 자료 데이터 — 자료를 추가하거나 고칠 때는 이 파일만 수정하면 됩니다.
+// slides: 미리보기 이미지 개수(assets/slides/d{n}/sNN.jpg), cover: 대표 이미지 번호
+window.MATERIALS = [
+  {
+    id: "eva-windmill", dir: "d0", slides: 33, cover: 26, size: 84712513,
+    program: "weekend", emoji: "🌞",
+    title: "태양광 패널을 이용한 EVA 풍차 만들기",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(EVA 태양광 풍차).pptx",
+    summary: "지구온난화와 신재생 에너지를 알아보고, 태양전지판으로 돌아가는 EVA 풍차를 직접 만들며 ‘빛 → 전기 → 운동’ 에너지 전환을 체험합니다.",
+    concepts: ["지구온난화", "신재생 에너지", "광전 효과", "태양광·태양열 발전", "에너지 전환"],
+    goals: [
+      "지구온난화의 원인과 영향을 설명할 수 있다.",
+      "신에너지와 재생에너지를 구분하고 신재생 에너지가 필요한 까닭을 말할 수 있다.",
+      "태양광 발전의 원리를 이용해 움직이는 풍차를 만들 수 있다."
+    ],
+    flow: [
+      { t: "생각 열기", d: "제주에서 자라는 열대 과일(용과·바나나·망고·파인애플)로 기후 변화 실감하기" },
+      { t: "지구온난화와 에너지", d: "지구온난화의 뜻과 영향, 에너지의 종류와 에너지 전환 알아보기" },
+      { t: "신재생 에너지", d: "신에너지·재생에너지 구분, 전환해야 하는 까닭, 우리나라에서 쓸 수 있는 재생에너지 탐색" },
+      { t: "태양 에너지의 원리", d: "광전 효과(태양광 발전)와 태양열 발전의 작동 원리 비교" },
+      { t: "EVA 풍차 만들기", d: "태양전지판·모터·EVA 부품을 6단계로 조립하고 햇빛(손전등)으로 돌려 보기" },
+      { t: "마무리", d: "설문 QR 안내" }
+    ],
+    materials: ["EVA 태양광 풍차 키트(태양전지판, 모터, EVA 부품)", "양면테이프", "햇빛 또는 밝은 조명"],
+    tips: ["관련 뉴스·유튜브 영상이 포함되어 있어 인터넷 연결이 필요합니다.", "흐린 날에는 밝은 손전등이나 스탠드로 대체하세요."]
+  },
+  {
+    id: "science-magic", dir: "d1", slides: 24, cover: 2, size: 21080589,
+    program: "weekend", emoji: "🎩",
+    title: "보이지 않는 힘, 과학 마술",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(과학마술).pptx",
+    summary: "사라지는 상자, 색이 변하는 컵, 무중력 블록 — 세 가지 마술을 직접 만들어 보고, 마술 속에 숨은 자기력·열에너지·중력과 장력을 찾아냅니다.",
+    concepts: ["자기력", "관성", "열에너지", "시온 안료", "중력", "장력"],
+    goals: ["과학 마술 속 보이지 않는 힘을 이해할 수 있다."],
+    flow: [
+      { t: "마술 공연 감상", d: "마술 영상으로 흥미 유발, ‘보이지 않는 힘’ 질문 던지기" },
+      { t: "마술 ① 사라진 상자", d: "자석 마술 키트 만들기 → 자기력과 관성으로 원리 설명" },
+      { t: "마술 ② 색깔이 변하는 컵", d: "나만의 컵 꾸미기 → 온도에 따라 색이 변하는 시온 안료와 열에너지" },
+      { t: "마술 ③ 무중력 블록", d: "무중력 블록 키트 만들기 → 중력을 이겨내는 줄의 장력" },
+      { t: "정리", d: "마술마다 ‘작용한 힘은 무엇일까?’ 퀴즈와 해설, 설문 안내" }
+    ],
+    materials: ["자석 마술 키트", "‘내가 꾸미는 OO컵’ 세트, 유성펜", "무중력 블록 만들기 키트", "따뜻한 물/차가운 물"],
+    tips: ["마술마다 ‘영상 → 준비물 → 만들기 → 원리 퀴즈 → 해설’의 같은 흐름이 반복되어 운영이 쉽습니다.", "유튜브 출처 영상이 포함되어 있습니다."]
+  },
+  {
+    id: "gravitrax", dir: "d2", slides: 71, cover: 2, size: 59109577,
+    program: "weekend", emoji: "⚙️",
+    title: "그래비트랙스 — 중력과 물체의 운동",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(그래비트랙스).pptx",
+    summary: "구슬이 높은 곳에서 낮은 곳으로 굴러가는 까닭을 탐구하며 트랙을 설계하고, 2부에서는 마그네틱 캐넌(자석 대포)으로 오르막을 넘는 대형 트랙에 도전하는 2차시 구성 자료입니다.",
+    concepts: ["중력", "위치에너지", "운동에너지", "자기력", "운동량 보존"],
+    goals: [
+      "그래비트랙스 기본 구성물의 쓰임을 이해하고, 중력의 원리로 목적지에 도달하는 기초 트랙을 설계할 수 있다.",
+      "마그네틱 캐넌의 자기력 원리를 이해하고, 모둠별로 독창적인 대형 트랙을 설계·시연할 수 있다."
+    ],
+    flow: [
+      { t: "1부 핵심 질문", d: "“구슬은 왜 높은 곳에서 낮은 곳으로 굴러갈까?” — 중력·위치에너지·운동에너지" },
+      { t: "1부 트랙 만들기", d: "구성품 익히기 → 트랙 A·B·F·G 단계별 제작, 도달하지 못하면 수정·토의" },
+      { t: "2부 핵심 질문", d: "“오르막길을 오를 때 어떤 힘이 필요할까?” — 자기력·운동량 보존" },
+      { t: "2부 확장", d: "트랙 C·D 시연, 트랙 I·H 제작 또는 모둠별 대형 트랙 자유 설계" },
+      { t: "발표·정리", d: "창의적인 대형 트랙 시연 및 발표" }
+    ],
+    curriculum: ["5~6학년군 과학 「물체의 운동」 + 실과 「발명과 특허」", "5~6학년군 과학 「전기와 자기」 + 수학 「규칙성과 대응」"],
+    materials: ["그래비트랙스 스타터 세트(기본·특수 구성품)", "레벨 2 구성물", "마그네틱 캐넌"],
+    tips: ["구슬·부품을 입에 넣거나 잃어버리지 않도록 지도하세요.", "마그네틱 캐넌은 자력이 강해 손가락이 끼지 않도록 주의합니다."]
+  },
+  {
+    id: "lego-car", dir: "d3", slides: 39, cover: 34, size: 51310853,
+    program: "weekend", emoji: "🚗",
+    title: "레고를 이용한 고무줄 자동차 만들기",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(레고자동차).pptx",
+    summary: "우리 주변의 여러 에너지 형태와 에너지 전환을 놀이공원 장면으로 알아본 뒤, 레고 고무줄 자동차를 조립하고 고무줄 종류·감는 횟수에 따른 변화를 실험합니다.",
+    concepts: ["에너지의 형태", "에너지 전환", "탄성 에너지", "운동에너지"],
+    goals: [
+      "에너지의 뜻과 우리 주변의 에너지 형태를 말할 수 있다.",
+      "고무줄 자동차에서 일어나는 에너지 전환을 설명할 수 있다."
+    ],
+    flow: [
+      { t: "에너지란?", d: "에너지의 뜻, 우리 주변 에너지의 여러 형태 살펴보기" },
+      { t: "에너지 전환", d: "영상과 놀이공원 장면으로 에너지 형태가 바뀌는 예 찾기" },
+      { t: "고무줄 자동차 조립", d: "사진 한 장 한 장 따라 하는 단계별 레고 조립 안내" },
+      { t: "탐구 실험", d: "고무줄 종류·감는 횟수를 바꾸며 달리는 거리 비교" },
+      { t: "정리하기", d: "배운 내용 정리, 설문 안내" }
+    ],
+    materials: ["레고 고무줄 자동차 부품 세트", "여러 종류의 고무줄", "줄자(거리 측정용)"],
+    tips: ["조립 단계가 사진과 색깔 위주로 안내되어 저학년도 따라 하기 쉽습니다."]
+  },
+  {
+    id: "air-rocket", dir: "d4", slides: 22, cover: 16, size: 22571040,
+    program: "weekend", emoji: "🚀",
+    title: "에어로켓 과녁 맞추기 챌린지",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(에어로켓 과녁 맞추기 챌린지).pptx",
+    summary: "기체의 성질과 압력을 주사기 실험으로 확인하고, 작용·반작용으로 날아가는 에어로켓을 만들어 발사 각도와 세기를 조절하며 과녁 맞추기에 도전합니다.",
+    concepts: ["물질의 상태", "기체의 성질", "보일의 법칙", "작용·반작용", "무게중심"],
+    goals: [
+      "기체가 공간을 차지하고 압력에 따라 부피가 변한다는 것을 설명할 수 있다.",
+      "로켓의 구조와 발사 원리를 이해하고, 각도와 세기를 조절해 목표를 맞힐 수 있다."
+    ],
+    flow: [
+      { t: "물질의 상태 돌아보기", d: "고체·액체·기체 빈칸 채우기 활동" },
+      { t: "기체의 성질", d: "기체의 이동과 압력에 따른 부피 변화, 보일의 법칙 / 실험 1: 주사기 속 풍선" },
+      { t: "공기 압력의 마법", d: "작용·반작용의 법칙, 로켓 구성 요소(탄두·몸체·날개·발사대)와 역할" },
+      { t: "과녁 맞추기 챌린지", d: "실험 2: 에어로켓 제작 → 발사대로 과녁 맞히며 이상적인 각도·세기 탐구" },
+      { t: "정리", d: "안전 규칙, ‘로켓 과학자의 자세’(실패 분석·기록), 핵심 개념 정리" }
+    ],
+    materials: ["주사기, 작은 풍선", "에어로켓 키트와 발사대(에어컵)", "과녁", "기록지"],
+    tips: ["발사 전 앞을 꼭 확인하고, 사람 쪽으로는 절대 발사하지 않도록 지도하세요.", "각도별·세기별 비행 거리를 표나 그래프로 기록하게 하면 탐구가 깊어집니다."]
+  },
+  {
+    id: "appropriate-tech", dir: "d5", slides: 32, cover: 2, size: 49566790,
+    program: "weekend", emoji: "💧",
+    title: "SOS 무인도 생존 프로젝트 — 와카워터 만들기(적정기술)",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(적정기술).pptx",
+    summary: "무인도에 표류했다는 이야기 속에서 공기 중 수증기를 물로 모으는 ‘와카워터’를 만듭니다. 응결과 표면적의 원리로 미니 탑을 시험한 뒤, 모둠이 힘을 합쳐 거대한 와카워터를 설계·제작하는 미션형 수업입니다.",
+    concepts: ["적정기술", "응결", "일교차", "표면적", "구조의 안정성"],
+    goals: [
+      "적정기술의 의미를 이해하고 생활 속 예를 말할 수 있다.",
+      "응결과 표면적의 원리를 이용해 물을 모으는 구조물을 만들 수 있다."
+    ],
+    flow: [
+      { t: "미션 시작", d: "비행기 불시착! 바닷물을 마시면 안 되는 까닭과 ‘스스로 깨끗한 물을 만드는’ 기술의 필요성" },
+      { t: "적정기술 알아보기", d: "페트병 전구, 땅속 파이프로 수증기 모으기 등 사례와 와카워터의 원리(응결)" },
+      { t: "미니 와카워터 제작", d: "4D 프레임 8각 뼈대 → 양파망(그물망) 팽팽하게 씌우기 → 물받이 설치" },
+      { t: "생존 테스트", d: "냉동실에서 차갑게 → 분무기로 덥고 습한 기후 연출 → 응결 관찰·결과 보고" },
+      { t: "시즌 2: 궁극의 와카워터", d: "삼각형·사각형·돔 구조와 표면적을 고려해 모둠별 거대 와카워터 설계·제작" },
+      { t: "미션 완료", d: "적정기술이 실제로 생명을 살리는 사례로 마무리" }
+    ],
+    materials: ["4D 프레임 키트", "양파망(또는 세탁망)", "가위, 양면테이프·고무줄", "페트병 뚜껑, 검은 색지", "분무기, 냉동실(아이스박스)"],
+    tips: ["무인도 생존 스토리와 ‘미션 브리핑’ 형식이라 몰입도가 높습니다.", "냉동 시간(약 15분) 동안 결과 예측과 적정기술 퀴즈를 진행하면 좋습니다."]
+  },
+  {
+    id: "lever", dir: "d6", slides: 29, cover: 2, size: 6574516,
+    program: "weekend", emoji: "🎯",
+    title: "스마트 투석기 만들기 — 지렛대와 탄성",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(지렛대).pptx",
+    summary: "스마트 투석기를 조립해 컵 탑을 맞히는 놀이로 시작해, 투석기 속 지레의 원리(받침점·힘점·작용점, 지레의 종류)와 탄성의 원리를 찾고 생활 속 도구로 넓혀 갑니다.",
+    concepts: ["지레", "받침점·힘점·작용점", "1·2·3종 지레", "탄성력"],
+    goals: [
+      "투석기에 쓰인 지레의 원리와 탄성의 원리를 설명할 수 있다.",
+      "생활 속에서 지레와 탄성을 이용한 물건을 찾을 수 있다."
+    ],
+    flow: [
+      { t: "스마트 투석기 만들기", d: "완성본 보기 → 재료 확인 → 4단계 조립" },
+      { t: "목표물 맞추기", d: "컵 탑을 쌓고 탁구공을 발사해 맞히기" },
+      { t: "투석기의 원리", d: "투석기의 역사, 지레의 세 점과 1·2·3종 지레, 탄성의 원리" },
+      { t: "생각해 보기", d: "투석기에서 받침점·힘점·작용점 찾기, 더 멀리 날리려면?" },
+      { t: "정리하기", d: "지레(시소·가위·병따개·핀셋 등)와 탄성(새총·트램펄린 등)을 이용한 물건, 높이·거리 조절 심화" }
+    ],
+    materials: ["스마트 투석기 키트(자동차 본체, 발사대, 지지대, 고무줄, 탁구공)", "종이컵(목표물)"],
+    tips: ["받침점·작용점·힘점을 색 점(노랑·파랑·빨강)으로 표시한 슬라이드가 있어 개념 설명이 쉽습니다."]
+  },
+  {
+    id: "foldscope", dir: "d7", slides: 13, cover: 4, size: 4889744,
+    program: "weekend", emoji: "🔬",
+    title: "종이 현미경 폴드스코프로 식물 관찰하기",
+    downloadName: "2026 찾아가는 주말 과학 탐구 교실(폴드스코프).pptx",
+    summary: "적정기술의 멋진 예인 종이 현미경 ‘폴드스코프’를 직접 접어 만들고, 학교 주변 식물을 관찰해 식물카드를 만든 뒤 기준을 정해 분류합니다.",
+    concepts: ["적정기술", "현미경의 원리", "식물 관찰", "분류 기준"],
+    goals: ["적정기술의 의미를 이해하고, 폴드스코프를 만들어 식물을 관찰하고 분류할 수 있다."],
+    flow: [
+      { t: "적정기술 이해하기", d: "‘착한 기술’의 뜻과 라이프스트로·큐드럼·태양광 램프 사례" },
+      { t: "폴드스코프 만들기", d: "부품 뜯기 → 렌즈 끼우기 → 본체 접기 → 무대 완성 → 슬라이드 끼우기 (참고 영상 포함)" },
+      { t: "식물 관찰하기", d: "빛을 비추고 초점을 맞추는 방법, 잎맥·세포·털·무늬 관찰" },
+      { t: "식물카드 만들기", d: "이름·날짜·장소, 관찰 그림, 특징, 한마디 기록" },
+      { t: "카드 분류하기", d: "색깔·잎 모양·크기·사는 곳 등 기준을 정해 분류하고 다른 기준으로 다시 분류" }
+    ],
+    materials: ["폴드스코프 키트(종이 본체, 렌즈)", "관찰용 슬라이드, 투명 테이프", "스마트폰 또는 손전등", "관찰할 식물, 핀셋, 필기도구"],
+    tips: ["빛을 눈에 직접 비추지 않고, 렌즈에 손을 대지 않도록 지도하세요."]
+  },
+  {
+    id: "future-architecture", dir: "d8", slides: 33, cover: 1, size: 32033606,
+    program: "camp", emoji: "🏙️",
+    title: "미래 사회가 요구하는 건축물 설계하기",
+    downloadName: "2026집중캠프 미래건축.pptx",
+    summary: "미래 사회의 변화를 건축물의 ‘필요조건’으로 바꾸고, 3D펜 구조물 → 생성형 AI 조감도 → Canva 홍보자료로 이어지는 4차시 프로젝트 학습입니다. AI 결과와 내 설계를 비교하며 ‘내 설명이 얼마나 정확했는지’를 점검하는 것이 핵심입니다.",
+    grade: "초등 5~6학년 · 4차시(차시당 40분) · 모둠 4인",
+    concepts: ["미래 사회 변화", "필요조건", "3D펜 모델링", "생성형 AI 프롬프트", "조감도"],
+    goals: [
+      "미래 사회의 변화 요인을 분석하고 건축물의 필요조건으로 바꿀 수 있다.",
+      "설계 의도를 3D 구조물로 만들고 생성형 AI로 조감도를 구현할 수 있다.",
+      "필요조건에 비추어 결과물을 점검하고 홍보자료로 설득력 있게 표현할 수 있다."
+    ],
+    flow: [
+      { t: "1차시 · 브레인스토밍", d: "옛날·지금 학교 비교 → 기후·에너지·인구·기술·재난 변화 요인 → 필요조건 3가지 문장으로 확정" },
+      { t: "2차시 · 구현", d: "필요조건 번호를 표시한 설계 스케치 → 3D펜 구조물 제작 → 변경 기록지 작성" },
+      { t: "3차시 · AI 시각화 ⭐", d: "구조물 촬영 → 5단계 프롬프트 작성 → Gemini 조감도 생성·대조 → 프롬프트 1회 수정" },
+      { t: "4차시 · 홍보·발표", d: "Canva로 홍보자료(이름·해결 문제·필요조건·조감도) 제작, 한 문장 홍보 문구, 발표·상호 평가" }
+    ],
+    materials: ["3D펜, 필라멘트", "태블릿", "Gemini(교사 계정으로 대신 실행), Canva", "활동지·변경 기록지"],
+    tips: ["만 14세 미만은 Gemini를 직접 사용할 수 없으므로 선생님이 대신 실행해 화면으로 공유합니다.", "3D펜 노즐은 매우 뜨거우니 화상·환기·전원 차단 수칙을 꼭 안내하세요."]
+  },
+  {
+    id: "bridge-force-sensor", dir: "d9", slides: 26, cover: 1, size: 1633424,
+    program: "camp", emoji: "🌉",
+    title: "힘 센서로 알아보는 튼튼한 다리의 비밀",
+    downloadName: "2026집중캠프 힘 센서로 알아보는 튼튼한 다리의 비밀.pptx",
+    summary: "종이 빨대와 커피 스틱으로 다리를 설계·제작하고, 힘 센서로 부서질 때까지 당기는 최대 하중 테스트를 합니다. 실패 분석을 통해 삼각형 트러스 구조와 브레이싱의 원리를 발견합니다.",
+    grade: "집중캠프 · 설계·기초공사 → 입체 조립 → 최대 하중 테스트",
+    concepts: ["삼각형 vs 사각형", "트러스 구조", "브레이싱", "힘의 분산", "힘의 측정(N)"],
+    goals: [
+      "삼각형 구조가 사각형보다 안정적인 까닭을 설명할 수 있다.",
+      "힘 센서로 다리가 버티는 최대 하중을 측정하고 구조적 약점을 분석할 수 있다."
+    ],
+    flow: [
+      { t: "도입", d: "무거운 트럭이 지나가도 다리가 무너지지 않는 까닭, 삼각형 vs 사각형" },
+      { t: "설계와 기초 공사", d: "공통 규정(길이 25cm 이상, 속이 빈 구조, 지급 재료만) → 아이디어 스케치 → 옆면 뼈대 2개 제작(30분)" },
+      { t: "입체 조립", d: "옆면 2개를 가로 막대로 연결 → 정중앙에 노끈 고리 만들기 → 안전 검사" },
+      { t: "최대 하중 테스트", d: "책상 사이 20cm 계곡 → 힘 센서를 고리에 걸고 수직으로 당기기 → 기록(N) 비교, 챔피언 발표" },
+      { t: "실패에서 배우기", d: "약점 분석, 트러스 구조와 브레이싱으로 원리 정리" }
+    ],
+    materials: ["종이 빨대, 커피 스틱, 테이프", "노끈", "힘 센서와 태블릿(과학 실험 앱)", "엔지니어링 스케치북(활동지)"],
+    tips: ["파괴 테스트 때는 파편이 튈 수 있으니 한 발짝 물러서고, 센서는 천천히 수직으로 당기게 하세요."]
+  }
+];
+
+window.PROGRAMS = {
+  weekend: { name: "찾아가는 주말 과학 탐구 교실", short: "주말 탐구 교실" },
+  camp: { name: "2026 집중캠프", short: "집중캠프" }
+};
+
+</script>
+<script>
+(function () {
+  const M = window.MATERIALS, P = window.PROGRAMS;
+  // Apps Script 등에서 띄울 때 넣어 주는 설정 (없으면 이 폴더 기준 상대 주소)
+  const C = window.APP_CONFIG || {};
+  const BASE = C.assetBase || "", DL = C.downloads || {};
+  const $ = (s, el = document) => el.querySelector(s);
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const mb = n => (n / 1048576).toFixed(n < 10485760 ? 1 : 0) + "MB";
+  const slide = (m, n) => `${BASE}assets/slides/${m.dir}/s${String(n).padStart(2, "0")}.jpg`;
+  const file = m => DL[m.id] || `${BASE}files/${m.id}.pptx`;
+
+  // 통계
+  const totalSlides = M.reduce((a, m) => a + m.slides, 0);
+  const totalSize = M.reduce((a, m) => a + m.size, 0);
+  $("#stats").innerHTML = [
+    [M.length + "개", "수업 자료"], [totalSlides + "장", "슬라이드"],
+    [Object.keys(P).length + "개", "프로그램"], [Math.round(totalSize / 1048576) + "MB", "전체 용량"]
+  ].map(([b, s]) => `<div class="stat"><b>${b}</b><span>${s}</span></div>`).join("");
+
+  // 필터
+  let filter = "all", query = "";
+  const chips = [["all", "전체", M.length]].concat(Object.entries(P).map(([k, v]) => [k, v.name, M.filter(m => m.program === k).length]));
+  $("#chips").innerHTML = chips.map(([k, l, n]) => `<button class="chip" data-f="${k}" aria-pressed="${k === filter}">${esc(l)}<span class="n">${n}</span></button>`).join("");
+  $("#chips").addEventListener("click", e => {
+    const b = e.target.closest(".chip"); if (!b) return;
+    filter = b.dataset.f;
+    document.querySelectorAll(".chip").forEach(c => c.setAttribute("aria-pressed", c === b));
+    render();
+  });
+  $("#q").addEventListener("input", e => { query = e.target.value.trim().toLowerCase(); render(); });
+
+  const haystack = m => [m.title, m.summary, P[m.program].name, ...(m.concepts || []), ...(m.materials || []),
+    ...(m.flow || []).map(f => f.t + " " + f.d)].join(" ").toLowerCase();
+
+  function render() {
+    const list = M.filter(m => (filter === "all" || m.program === filter) && (!query || haystack(m).includes(query)));
+    $("#empty").hidden = list.length > 0;
+    $("#grid").innerHTML = list.map(m => `
+      <article class="card">
+        <button class="thumb" data-open="${m.id}" aria-label="${esc(m.title)} 자세히 보기">
+          <img src="${slide(m, m.cover)}" alt="" loading="lazy">
+          <span class="count">슬라이드 ${m.slides}장</span>
+        </button>
+        <div class="body">
+          <span class="badge ${m.program}">${m.emoji} ${esc(P[m.program].short)}</span>
+          <h2>${esc(m.title)}</h2>
+          <p>${esc(m.summary)}</p>
+          <div class="tags">${m.concepts.slice(0, 4).map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div>
+          <div class="actions">
+            <button class="btn" data-open="${m.id}">자세히 보기</button>
+            <a class="btn primary" href="${file(m)}" download="${esc(m.downloadName)}" target="_blank" rel="noopener">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+              PPT ${mb(m.size)}</a>
+          </div>
+        </div>
+      </article>`).join("");
+  }
+  $("#grid").addEventListener("click", e => {
+    const b = e.target.closest("[data-open]"); if (b) location.hash = b.dataset.open;
+  });
+
+  // 상세
+  const detail = $("#detail");
+  function openDetail(m) {
+    const list = (arr) => arr && arr.length ? `<ul>${arr.map(x => `<li>${esc(x)}</li>`).join("")}</ul>` : "";
+    detail.innerHTML = `
+      <div class="d-head">
+        <button class="icon-btn" data-close aria-label="목록으로">←</button>
+        <span class="title">${esc(m.title)}</span>
+        <a class="btn primary" href="${file(m)}" download="${esc(m.downloadName)}" target="_blank" rel="noopener">PPT 다운로드</a>
+      </div>
+      <div class="d-body">
+        <img class="d-cover" src="${slide(m, m.cover)}" alt="${esc(m.title)} 대표 슬라이드" data-slide="${m.cover}">
+        <h2 id="d-title">${m.emoji} ${esc(m.title)}</h2>
+        <div class="d-meta"><span>${esc(P[m.program].name)}</span>${m.grade ? `<span>${esc(m.grade)}</span>` : ""}<span>슬라이드 ${m.slides}장</span></div>
+        <p class="d-summary">${esc(m.summary)}</p>
+        <div class="dl-box">
+          <div class="file"><b>${esc(m.downloadName)}</b><span>PowerPoint · ${mb(m.size)}</span></div>
+          <a class="btn primary" href="${file(m)}" download="${esc(m.downloadName)}" target="_blank" rel="noopener">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19h14"/></svg>
+            내려받기</a>
+          <button class="btn" data-copy>링크 복사</button>
+        </div>
+
+        <section class="block"><h3>핵심 개념</h3><div class="tags">${m.concepts.map(c => `<span class="tag">${esc(c)}</span>`).join("")}</div></section>
+        <section class="block"><h3>학습 목표</h3><ol class="goals">${m.goals.map(g => `<li>${esc(g)}</li>`).join("")}</ol></section>
+        <section class="block"><h3>수업 흐름</h3><ol class="flow">${m.flow.map(f => `<li><b>${esc(f.t)}</b><span>${esc(f.d)}</span></li>`).join("")}</ol></section>
+        <section class="block two">
+          <div class="panel"><h3>준비물</h3>${list(m.materials)}</div>
+          <div class="panel"><h3>수업 팁 · 유의점</h3>${list(m.tips)}</div>
+        </section>
+        ${m.curriculum ? `<section class="block"><h3>교과 연계 (자료에 제시된 내용)</h3><div class="panel">${list(m.curriculum)}</div></section>` : ""}
+        <section class="block"><h3>슬라이드 미리보기 <small style="font-weight:400;color:var(--muted)">눌러서 크게 보기</small></h3>
+          <div class="gallery">${Array.from({ length: m.slides }, (_, i) => `<button data-slide="${i + 1}" aria-label="${i + 1}번 슬라이드"><img src="${slide(m, i + 1)}" alt="" loading="lazy"><span>${i + 1}</span></button>`).join("")}</div>
+        </section>
+      </div>`;
+    detail._m = m;
+    if (!detail.open) detail.showModal();
+    detail.scrollTop = 0;
+    document.title = m.title + " · 과학 탐구 교실 수업 자료실";
+  }
+  detail.addEventListener("click", e => {
+    if (e.target === detail || e.target.closest("[data-close]")) return closeDetail();
+    const s = e.target.closest("[data-slide]"); if (s) return openLb(detail._m, +s.dataset.slide);
+    const c = e.target.closest("[data-copy]");
+    if (c) {
+      const url = C.shareUrl ? C.shareUrl + "?id=" + detail._m.id : location.href.split("#")[0] + "#" + detail._m.id;
+      (navigator.clipboard ? navigator.clipboard.writeText(url) : Promise.reject()).then(
+        () => { c.textContent = "복사됨 ✓"; setTimeout(() => c.textContent = "링크 복사", 1500); },
+        () => prompt("아래 링크를 복사하세요", url));
+    }
+  });
+  detail.addEventListener("cancel", e => { e.preventDefault(); closeDetail(); });
+  function closeDetail() { history.pushState("", document.title, location.pathname + location.search); route(); }
+
+  // 라이트박스
+  const lb = $("#lightbox"); let lbM = null, lbI = 1;
+  function openLb(m, i) { lbM = m; lbI = i; showLb(); if (!lb.open) lb.showModal(); }
+  function showLb() {
+    $("#lb-img").src = slide(lbM, lbI);
+    $("#lb-img").alt = `${lbM.title} ${lbI}번 슬라이드`;
+    $("#lb-title").textContent = lbM.title;
+    $("#lb-count").textContent = `${lbI} / ${lbM.slides}`;
+  }
+  const step = d => { lbI = (lbI - 1 + d + lbM.slides) % lbM.slides + 1; showLb(); };
+  $("#lb-prev").onclick = () => step(-1);
+  $("#lb-next").onclick = () => step(1);
+  $("#lb-close").onclick = () => lb.close();
+  lb.addEventListener("click", e => { if (e.target.classList.contains("lb-stage")) lb.close(); });
+  lb.addEventListener("keydown", e => {
+    if (e.key === "ArrowLeft") step(-1);
+    if (e.key === "ArrowRight") step(1);
+  });
+  let tx = null;
+  lb.addEventListener("touchstart", e => tx = e.touches[0].clientX, { passive: true });
+  lb.addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx; if (Math.abs(dx) > 50) step(dx < 0 ? 1 : -1); tx = null; });
+
+  // 주소(#자료id)로 바로 열기
+  function route() {
+    const m = M.find(x => x.id === decodeURIComponent(location.hash.slice(1)));
+    if (m) openDetail(m);
+    else { if (lb.open) lb.close(); if (detail.open) detail.close(); document.title = "2026 과학 탐구 교실 수업 자료실"; }
+  }
+  window.addEventListener("hashchange", route);
+  if (C.initialId && !location.hash) history.replaceState(null, "", "#" + C.initialId);
+  render(); route();
+})();
+</script>
+</body>
+</html>

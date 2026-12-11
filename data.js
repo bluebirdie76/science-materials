@@ -150,7 +150,7 @@ window.MATERIALS = [
     tips: ["받침점·작용점·힘점을 색 점(노랑·파랑·빨강)으로 표시한 슬라이드가 있어 개념 설명이 쉽습니다."]
   },
   {
-    id: "foldscope", dir: "d7", slides: 13, cover: 4, size: 3779368,
+    id: "foldscope", dir: "d7", slides: 13, cover: 4, size: 4889744,
     program: "weekend", emoji: "🔬",
     title: "종이 현미경 폴드스코프로 식물 관찰하기",
     downloadName: "2026 찾아가는 주말 과학 탐구 교실(폴드스코프).pptx",
