@@ -18,9 +18,11 @@ GitHub Pages 판과 똑같은 화면을 구글 Apps Script 웹앱 주소(`https:
 
 ## 2. (선택 B) 구글 드라이브에서 PPT 받기
 
-1. 드라이브에 폴더를 만들고 PPT 10개를 올려요. `D:\science-materials\files`의 영문 이름 파일도 되고, 원래 한글 이름 파일도 돼요.
-2. 폴더 주소 `https://drive.google.com/drive/folders/XXXX`에서 `XXXX` 부분을 `Code.gs`의 `DRIVE_FOLDER_ID`에 넣어요.
-3. 편집기 위쪽 함수 목록에서 `setupDriveSharing`을 고르고 **실행**을 눌러요. 권한을 허용하면 파일이 "링크가 있는 모든 사용자 보기"로 공유돼요.
+1. 왼쪽 **파일 + → 스크립트**로 `DriveOption` 파일을 만들고, 이 폴더의 **DriveOption.gs** 내용을 붙여 넣어요.
+   기본 `Code.gs`는 아무 권한도 요구하지 않아요. 이 파일을 추가할 때만 드라이브 접근 권한을 승인해야 해요.
+2. 드라이브에 폴더를 만들고 PPT 10개를 올려요. `D:\science-materials\files`의 영문 이름 파일도 되고, 원래 한글 이름 파일도 돼요.
+3. 폴더 주소 `https://drive.google.com/drive/folders/XXXX`에서 `XXXX` 부분을 `DriveOption.gs`의 `DRIVE_FOLDER_ID`에 넣어요.
+4. 편집기 위쪽 함수 목록에서 `setupDriveSharing`을 고르고 **실행**을 눌러요. 권한을 허용하면 파일이 "링크가 있는 모든 사용자 보기"로 공유돼요.
    - 실행 로그에 어떤 파일이 어떤 자료에 연결됐는지 나와요.
    - 학교 계정에서 외부 공유가 막혀 있으면 오류가 나요. 이때는 개인 계정 드라이브를 쓰거나 A 방식을 쓰세요.
 
